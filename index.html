@@ -3,8 +3,693 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Deal Evaluator</title>
-<script>window.location.href="https://gbade007.github.io/deal-evaluator/";</script>
+<title>Deal Evaluator — Quality-First Business Acquisition</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f7f4;color:#1a1a18;min-height:100vh}
+
+.header{background:#fff;border-bottom:1px solid #e8e6df;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.header-title{font-size:16px;font-weight:500}
+.header-sub{font-size:12px;color:#888780;margin-top:1px}
+.header-badge{font-size:11px;padding:3px 10px;border-radius:20px;background:#eaf3de;color:#3b6d11;font-weight:500}
+
+.layout{display:grid;grid-template-columns:420px 1fr;min-height:calc(100vh - 57px)}
+
+.input-panel{background:#fff;border-right:1px solid #e8e6df;padding:1.5rem;overflow-y:auto;display:flex;flex-direction:column;gap:1.25rem}
+.results-panel{padding:1.5rem;overflow-y:auto;display:flex;flex-direction:column;gap:1rem}
+
+.section-title{font-size:11px;font-weight:500;color:#888780;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem}
+
+.url-row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.url-input{flex:1;padding:8px 10px;border:1px solid #e8e6df;border-radius:8px;font-size:13px;background:#fff;color:#1a1a18}
+.url-input:focus{outline:none;border-color:#b4b2a9}
+.url-remove{padding:8px 10px;border:1px solid #e8e6df;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;color:#888780;flex-shrink:0}
+.url-remove:hover{background:#fcebeb;border-color:#f09595;color:#a32d2d}
+.add-url-btn{width:100%;padding:8px;border:1px dashed #e8e6df;border-radius:8px;background:#fff;font-size:13px;color:#888780;cursor:pointer;text-align:center}
+.add-url-btn:hover{background:#f8f7f4;border-color:#b4b2a9}
+
+.paste-area{width:100%;min-height:120px;padding:10px 12px;border:1px solid #e8e6df;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;background:#fff;color:#1a1a18;line-height:1.5}
+.paste-area:focus{outline:none;border-color:#b4b2a9}
+
+.divider{display:flex;align-items:center;gap:10px;font-size:12px;color:#b4b2a9}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e8e6df}
+
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profile-field label{font-size:11px;color:#888780;display:block;margin-bottom:3px}
+.profile-field input,.profile-field select{width:100%;padding:7px 10px;border:1px solid #e8e6df;border-radius:8px;font-size:13px;background:#fff;color:#1a1a18}
+
+.eval-btn{width:100%;padding:11px;background:#1a1a18;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-top:.25rem}
+.eval-btn:disabled{opacity:.4;cursor:not-allowed}
+.eval-btn:hover:not(:disabled){background:#2c2c2a}
+
+.clear-btn{width:100%;padding:9px;background:#fff;color:#444441;border:1px solid #e8e6df;border-radius:8px;font-size:13px;cursor:pointer}
+.clear-btn:hover{background:#f8f7f4}
+
+.tip-box{background:#f8f7f4;border-radius:8px;padding:.875rem;font-size:12px;color:#5f5e5a;line-height:1.6}
+.tip-box strong{color:#1a1a18}
+
+/* Results */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;text-align:center;color:#888780;gap:.75rem}
+.empty-icon{font-size:40px}
+.empty-title{font-size:15px;font-weight:500;color:#444441}
+.empty-sub{font-size:13px;max-width:320px;line-height:1.5}
+
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.results-count{font-size:13px;font-weight:500}
+
+.deal-result{background:#fff;border:1px solid #e8e6df;border-radius:12px;overflow:hidden}
+.deal-result.grade-a{border-left:3px solid #3b6d11}
+.deal-result.grade-b{border-left:3px solid #ba7517}
+.deal-result.grade-c{border-left:3px solid #b4b2a9}
+.deal-result.grade-f{border-left:3px solid #a32d2d}
+
+.deal-result-header{padding:1rem 1.25rem;border-bottom:1px solid #f1efe8;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.deal-result-title{font-size:15px;font-weight:500}
+.deal-result-url{font-size:11px;color:#888780;margin-top:2px;word-break:break-all}
+.score-display{text-align:center;flex-shrink:0}
+.score-number{font-size:28px;font-weight:500;line-height:1}
+.score-label{font-size:10px;color:#888780;margin-top:2px}
+
+.signal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:.875rem 1.25rem;border-bottom:1px solid #f1efe8}
+.signal-cell{background:#f8f7f4;border-radius:6px;padding:6px 7px;text-align:center}
+.signal-label{font-size:9px;color:#888780;line-height:1.2;margin-bottom:2px}
+.signal-value{font-size:12px;font-weight:500}
+.sv-green{color:#3b6d11}.sv-amber{color:#ba7517}.sv-red{color:#a32d2d}.sv-gray{color:#888780}
+
+.fin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:.75rem 1.25rem;border-bottom:1px solid #f1efe8}
+.fin-cell{background:#f8f7f4;border-radius:6px;padding:7px 9px}
+.fin-label{font-size:10px;color:#888780}
+.fin-value{font-size:13px;font-weight:500;margin-top:1px}
+
+.analysis-body{padding:1rem 1.25rem}
+.analysis-loading{display:flex;align-items:center;gap:8px;font-size:13px;color:#888780;padding:.5rem 0}
+.analysis-content{font-size:13px;line-height:1.65;color:#444441}
+.analysis-content strong{color:#1a1a18}
+
+.action-row{padding:.875rem 1.25rem;border-top:1px solid #f1efe8;display:flex;gap:8px;flex-wrap:wrap}
+.act-btn{padding:6px 12px;border:1px solid #e8e6df;border-radius:6px;font-size:12px;cursor:pointer;background:#fff;color:#444441}
+.act-btn:hover{background:#f8f7f4}
+.act-btn.dark{background:#1a1a18;color:#fff;border-color:#1a1a18}
+
+.pipeline-bar{background:#fff;border:1px solid #e8e6df;border-radius:10px;padding:1rem 1.25rem}
+.pipeline-stages{display:flex;gap:0;margin-top:.75rem;overflow-x:auto}
+.ps{flex:1;min-width:90px;padding:8px 10px;background:#fff;border:1px solid #e8e6df;border-right:none;text-align:center;cursor:pointer;font-size:11px}
+.ps:first-child{border-radius:6px 0 0 6px}
+.ps:last-child{border-radius:0 6px 6px 0;border-right:1px solid #e8e6df}
+.ps.active{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.ps-name{font-weight:500}
+.ps-count{font-size:16px;font-weight:500;margin-top:1px}
+
+.pill{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px}
+.pill-green{background:#eaf3de;color:#3b6d11}
+.pill-amber{background:#faeeda;color:#854f0b}
+.pill-red{background:#fcebeb;color:#a32d2d}
+.pill-blue{background:#e6f1fb;color:#185fa5}
+.pill-gray{background:#f1efe8;color:#5f5e5a}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:200}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:1.5rem;width:560px;max-width:92vw;max-height:84vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:1rem}
+.modal-textarea{width:100%;min-height:240px;padding:10px 12px;border:1px solid #e8e6df;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+.mbtn{padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer}
+.mbtn.sec{background:#fff;border:1px solid #e8e6df;color:#444441}
+.mbtn.pri{background:#1a1a18;color:#fff;border:none}
+
+.spinner{width:14px;height:14px;border:2px solid #e8e6df;border-top-color:#1a1a18;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1a18;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:300}
+.toast.show{opacity:1}
+
+.progress-bar{height:3px;background:#e8e6df;border-radius:2px;margin-top:8px;overflow:hidden}
+.progress-fill{height:100%;background:#1a1a18;border-radius:2px;transition:width .4s ease;width:0}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .input-panel{border-right:none;border-bottom:1px solid #e8e6df}
+  .signal-grid{grid-template-columns:repeat(4,1fr)}
+  .fin-row{grid-template-columns:repeat(2,1fr)}
+}
+</style>
 </head>
-<body>Redirecting...</body>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Business acquisition evaluator</div>
+    <div class="header-sub">Paste real listing URLs or text — scored on 7 financial quality signals</div>
+  </div>
+  <span class="header-badge">Quality-first · Industry-agnostic</span>
+</div>
+
+<div class="layout">
+
+<!-- INPUT PANEL -->
+<div class="input-panel">
+
+  <div>
+    <div class="section-title">Listing URLs (up to 10)</div>
+    <div id="url-rows">
+      <div class="url-row" data-idx="0">
+        <input class="url-input" type="url" placeholder="https://www.bizbuysell.com/business-opportunity/...">
+        <button class="url-remove" onclick="removeUrl(this)" title="Remove">✕</button>
+      </div>
+    </div>
+    <button class="add-url-btn" onclick="addUrl()">+ Add another URL</button>
+  </div>
+
+  <div class="divider">or paste listing text directly</div>
+
+  <div>
+    <div class="section-title">Paste listing text / financials</div>
+    <textarea class="paste-area" id="paste-text" placeholder="Paste any listing description, financials, or details here. You can combine URLs above with pasted text below — both will be evaluated together.
+
+Example: Asking $285,000. Annual SDE $105,000. 8 years in business. 14 recurring commercial contracts. Owner works 8 hours/week. Revenue $420,000. 94% contract renewal rate..."></textarea>
+  </div>
+
+  <div>
+    <div class="section-title">Your buyer profile</div>
+    <div class="profile-grid">
+      <div class="profile-field">
+        <label>Available cash ($)</label>
+        <input type="number" id="p-cash" value="30000">
+      </div>
+      <div class="profile-field">
+        <label>Monthly income target ($)</label>
+        <input type="number" id="p-target" value="5000">
+      </div>
+      <div class="profile-field">
+        <label>Max SDE multiple</label>
+        <select id="p-mult">
+          <option value="2.5">2.5x max</option>
+          <option value="3" selected>3.0x max</option>
+          <option value="3.5">3.5x max</option>
+          <option value="4">4.0x max</option>
+        </select>
+      </div>
+      <div class="profile-field">
+        <label>Min years track record</label>
+        <select id="p-years">
+          <option value="2">2+ years</option>
+          <option value="3" selected>3+ years</option>
+          <option value="5">5+ years</option>
+        </select>
+      </div>
+      <div class="profile-field" style="grid-column:span 2">
+        <label>Hard requirements (one per line)</label>
+        <input type="text" id="p-reqs" value="Semi-absentee, no SBA loans, no cannabis" placeholder="Semi-absentee, no SBA...">
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <button class="eval-btn" id="eval-btn" onclick="runEval()">
+      <span id="eval-label">Evaluate deals</span>
+    </button>
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <button class="clear-btn" style="margin-top:8px" onclick="clearAll()">Clear all</button>
+  </div>
+
+  <div class="tip-box">
+    <strong>How to use this:</strong><br>
+    1. Find a listing on BizBuySell, BizQuest, BusinessBroker.net, or any source<br>
+    2. Paste the URL and/or copy-paste the listing description here<br>
+    3. Hit Evaluate — get a full quality score, income analysis, capital structure, and outreach draft<br>
+    4. Add up to 10 URLs to compare multiple deals side by side<br><br>
+    <strong>Works best with:</strong> listings that include asking price, cash flow/SDE, years in business, and revenue.
+  </div>
+
+</div>
+
+<!-- RESULTS PANEL -->
+<div class="results-panel" id="results-panel">
+  <div class="empty-state" id="empty-state">
+    <div class="empty-icon">📋</div>
+    <div class="empty-title">No deals evaluated yet</div>
+    <div class="empty-sub">Paste listing URLs or text on the left, then click Evaluate. Works with BizBuySell, BizQuest, BusinessBroker.net, or any listing format.</div>
+  </div>
+
+  <div id="results-content" style="display:none;flex-direction:column;gap:1rem">
+    <div class="pipeline-bar">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="section-title" style="margin:0">Pipeline overview</div>
+        <button class="act-btn" onclick="exportCRM()">Export CRM</button>
+      </div>
+      <div class="pipeline-stages">
+        <div class="ps active" onclick="filterResults('all',this)"><div class="ps-name">All</div><div class="ps-count" id="ps-all">0</div></div>
+        <div class="ps" onclick="filterResults('a',this)"><div class="ps-name">Grade A</div><div class="ps-count" id="ps-a">0</div></div>
+        <div class="ps" onclick="filterResults('b',this)"><div class="ps-name">Grade B</div><div class="ps-count" id="ps-b">0</div></div>
+        <div class="ps" onclick="filterResults('watch',this)"><div class="ps-name">Watching</div><div class="ps-count" id="ps-watch">0</div></div>
+        <div class="ps" onclick="filterResults('pass',this)"><div class="ps-name">Pass</div><div class="ps-count" id="ps-pass">0</div></div>
+      </div>
+    </div>
+    <div id="deal-cards"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- Outreach Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Outreach email</div>
+    <div id="modal-loading" style="display:none;padding:.5rem 0;font-size:13px;color:#888780"><span class="spinner"></span> Drafting…</div>
+    <textarea class="modal-textarea" id="modal-body" placeholder="Generating outreach email…"></textarea>
+    <div class="modal-footer">
+      <button class="mbtn sec" onclick="closeModal()">Close</button>
+      <button class="mbtn pri" onclick="copyEmail()">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BUYER = {
+  cash: ()=>parseInt(document.getElementById('p-cash').value)||30000,
+  target: ()=>parseInt(document.getElementById('p-target').value)||5000,
+  mult: ()=>parseFloat(document.getElementById('p-mult').value)||3,
+  years: ()=>parseInt(document.getElementById('p-years').value)||3,
+  reqs: ()=>document.getElementById('p-reqs').value||'Semi-absentee, no SBA'
+};
+
+const SIGNALS = [
+  {key:'trackRecord',label:'Track record',weight:18,good:v=>v>=5,warn:v=>v>=3,fmt:v=>v+'yr'},
+  {key:'sdeMultiple',label:'Price/SDE',weight:17,good:v=>v<=2.5,warn:v=>v<=3.2,fmt:v=>v+'x',inv:true},
+  {key:'recurringPct',label:'Recurring',weight:16,good:v=>v>=70,warn:v=>v>=50,fmt:v=>v+'%'},
+  {key:'topCustPct',label:'Conc.',weight:15,good:v=>v<=15,warn:v=>v<=25,fmt:v=>v+'%',inv:true},
+  {key:'revGrowth',label:'Growth',weight:14,good:v=>v>=8,warn:v=>v>=2,fmt:v=>(v>=0?'+':'')+v+'%'},
+  {key:'ownerDep',label:'Owner dep',weight:12,good:v=>v<=3,warn:v=>v<=5,fmt:v=>v+'/10',inv:true},
+  {key:'margin',label:'Margin',weight:8,good:v=>v>=25,warn:v=>v>=15,fmt:v=>v+'%'}
+];
+
+function calcScore(d){
+  let total=0,maxW=0;
+  SIGNALS.forEach(s=>{
+    const v=d[s.key];
+    if(v===null||v===undefined)return;
+    maxW+=s.weight;
+    let pts=s.good(v)?s.weight:s.warn(v)?s.weight*.55:s.weight*.1;
+    total+=pts;
+  });
+  return maxW>0?Math.round((total/maxW)*100):50;
+}
+
+function getGrade(score){
+  return score>=78?'a':score>=62?'b':score>=45?'c':'f';
+}
+
+function gradeInfo(g){
+  return{
+    a:{label:'Grade A',cls:'pill-green'},
+    b:{label:'Grade B',cls:'pill-amber'},
+    c:{label:'Grade C',cls:'pill-gray'},
+    f:{label:'Grade F',cls:'pill-red'}
+  }[g]||{label:'—',cls:'pill-gray'};
+}
+
+function sigColor(s,v){
+  if(v===null||v===undefined)return'sv-gray';
+  return s.good(v)?'sv-green':s.warn(v)?'sv-amber':'sv-red';
+}
+
+function fmtM(n){
+  if(!n&&n!==0)return'—';
+  if(n>=1e6)return'$'+(n/1e6).toFixed(1)+'M';
+  if(n>=1e3)return'$'+Math.round(n/1e3)+'K';
+  return'$'+n;
+}
+
+let allResults=[];
+let urlCount=1;
+
+function addUrl(){
+  const rows=document.getElementById('url-rows');
+  if(rows.children.length>=10){showToast('Maximum 10 URLs');return;}
+  const div=document.createElement('div');
+  div.className='url-row';
+  div.setAttribute('data-idx',urlCount++);
+  div.innerHTML=`<input class="url-input" type="url" placeholder="https://..."><button class="url-remove" onclick="removeUrl(this)" title="Remove">✕</button>`;
+  rows.appendChild(div);
+}
+
+function removeUrl(btn){
+  const row=btn.closest('.url-row');
+  const rows=document.getElementById('url-rows');
+  if(rows.children.length>1)row.remove();
+  else row.querySelector('input').value='';
+}
+
+function getUrls(){
+  return [...document.querySelectorAll('.url-input')].map(i=>i.value.trim()).filter(Boolean);
+}
+
+function setProgress(pct){
+  document.getElementById('prog').style.width=pct+'%';
+}
+
+async function runEval(){
+  const urls=getUrls();
+  const pasteText=document.getElementById('paste-text').value.trim();
+  if(!urls.length&&!pasteText){showToast('Add at least one URL or paste listing text');return;}
+
+  const btn=document.getElementById('eval-btn');
+  const label=document.getElementById('eval-label');
+  btn.disabled=true;
+  label.innerHTML='<span class="spinner"></span> Evaluating…';
+  setProgress(5);
+
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('results-content').style.display='flex';
+
+  const inputs=[];
+  urls.forEach((u,i)=>inputs.push({type:'url',value:u,id:i+1}));
+  if(pasteText) inputs.push({type:'text',value:pasteText,id:urls.length+1});
+
+  const total=inputs.length;
+  allResults=[];
+
+  for(let i=0;i<inputs.length;i++){
+    setProgress(Math.round(((i+0.5)/total)*85)+5);
+    const input=inputs[i];
+    const result=await evaluateSingle(input,i+1);
+    allResults.push(result);
+    renderResults(allResults);
+    updatePipeline(allResults);
+  }
+
+  setProgress(100);
+  setTimeout(()=>setProgress(0),1000);
+  btn.disabled=false;
+  label.textContent='Evaluate deals';
+  showToast(total+' deal'+(total>1?'s':'')+' evaluated');
+}
+
+async function evaluateSingle(input,num){
+  const cash=BUYER.cash();
+  const target=BUYER.target();
+  const maxMult=BUYER.mult();
+  const minYears=BUYER.years();
+  const reqs=BUYER.reqs();
+
+  const inputDesc=input.type==='url'?`URL: ${input.value}`:`Pasted text: ${input.value.substring(0,2000)}`;
+
+  const prompt=`You are an elite business acquisition analyst applying the 8-section elite income generation framework. Analyse this listing for a serious buyer.
+
+BUYER PROFILE:
+- Available cash: $${cash.toLocaleString()}
+- Monthly income target: $${target.toLocaleString()}/month net
+- Max SDE multiple willing to pay: ${maxMult}x
+- Minimum years of track record required: ${minYears}+
+- Hard requirements: ${reqs}
+- Exit goal: replace W2 income, semi-absentee ownership within 12 months
+- No SBA loans — conventional financing + seller notes only
+
+LISTING INPUT:
+${inputDesc}
+
+Return ONLY a valid JSON object (no markdown, no explanation) with EXACTLY these fields:
+
+{
+  "title": "business name or type",
+  "sector": "industry sector",
+  "state": "2-letter state or Unknown",
+  "source": "platform name from URL or Unknown",
+  "url": "${input.type==='url'?input.value:''}",
+  "asking": number or null,
+  "sde": number or null,
+  "revenue": number or null,
+  "trackRecord": number (years) or null,
+  "recurringPct": number 0-100 or null,
+  "topCustPct": number 0-100 or null,
+  "revGrowth": number (% per year avg) or null,
+  "ownerDep": number 1-10 or null,
+  "margin": number (sde/revenue*100) or null,
+  "absentee": boolean or null,
+  "sellerFinance": boolean or null,
+  "dataConfidence": "high" or "medium" or "low",
+  "missingData": ["list of key fields not found in listing"],
+  "viabilityScore": number 0-100,
+  "viabilityVerdict": "one sentence buy/watch/pass verdict",
+  "incomeScenarios": {
+    "low": number (monthly net after debt service - pessimistic),
+    "mid": number (monthly net after debt service - realistic),
+    "high": number (monthly net after debt service - optimistic)
+  },
+  "capitalStructure": "exact breakdown: $X down + $X conventional loan + $X seller note = $X total",
+  "debtService": number (estimated monthly debt service in dollars),
+  "timeToIncome": "e.g. 3-6 months from LOI to first payment",
+  "riskLevel": "Low" or "Medium" or "High",
+  "topGreenFlag": "single strongest positive signal",
+  "topRedFlag": "single biggest risk or concern",
+  "semiAbsenteeTimeline": "realistic timeline and what it takes",
+  "nextAction": "single most important step to advance this deal today",
+  "w2GapContribution": "how much this closes the $${target.toLocaleString()}/month gap",
+  "taxNote": "key tax consideration for this deal structure",
+  "pitfalls": ["top 3 common pitfalls for this deal type"],
+  "outreachSubject": "email subject line",
+  "analysisHtml": "full structured HTML analysis using <strong> tags for section headers, <br><br> between sections, specific numbers throughout, under 400 words"
+}
+
+If key financial data is missing from the listing, set those fields to null and flag them in missingData. Base scores on what IS available. Never fabricate specific numbers — use null when uncertain.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    let raw=data.content?.[0]?.text||'{}';
+    raw=raw.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(raw);
+
+    // Calculate quality score from extracted signals
+    parsed._qualityScore=calcScore(parsed);
+    parsed._grade=getGrade(parsed._qualityScore);
+    parsed._stage='new';
+    parsed._id=Date.now()+Math.random();
+    parsed._inputNum=num;
+    return parsed;
+  }catch(e){
+    return{
+      title:'Deal #'+num+(input.type==='url'?' — '+input.value.substring(0,50):'— Pasted listing'),
+      sector:'Unknown',state:'—',source:'—',url:input.type==='url'?input.value:'',
+      asking:null,sde:null,revenue:null,
+      viabilityVerdict:'Could not evaluate — API error or invalid listing data.',
+      analysisHtml:'<strong>Evaluation failed.</strong><br><br>This may be because the listing URL requires login, the page content could not be read, or the listing does not contain enough financial data. Try pasting the listing text directly instead.',
+      dataConfidence:'low',missingData:['All fields — evaluation failed'],
+      _qualityScore:0,_grade:'f',_stage:'new',_id:Date.now()+Math.random(),_inputNum:num,
+      riskLevel:'High',topRedFlag:'Evaluation failed — insufficient data',topGreenFlag:'—',
+      nextAction:'Paste the listing text directly into the text area and re-evaluate'
+    };
+  }
+}
+
+function renderResults(results){
+  const container=document.getElementById('deal-cards');
+  if(!results.length){container.innerHTML='';return;}
+
+  container.innerHTML=results.map(d=>{
+    const score=d._qualityScore||0;
+    const grade=d._grade||'f';
+    const gi=gradeInfo(grade);
+    const scoreColor=score>=78?'#3b6d11':score>=62?'#ba7517':'#a32d2d';
+    const conf=d.dataConfidence;
+    const confPill=conf==='high'?'pill-green':conf==='medium'?'pill-amber':'pill-red';
+
+    const signals=SIGNALS.map(s=>{
+      const v=d[s.key];
+      const cls=v!==null&&v!==undefined?sigColor(s,v):'sv-gray';
+      return`<div class="signal-cell"><div class="signal-label">${s.label}</div><div class="signal-value ${cls}">${v!==null&&v!==undefined?s.fmt(v):'—'}</div></div>`;
+    }).join('');
+
+    const sde=d.sde;
+    const asking=d.asking;
+    const mult=sde&&asking?(asking/sde).toFixed(1)+'x':'—';
+
+    return`
+    <div class="deal-result grade-${grade}" id="dr-${d._id}">
+      <div class="deal-result-header">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <div class="deal-result-title">${d.title||'Unnamed deal'}</div>
+            <span class="pill ${gi.cls}">${gi.label}</span>
+            <span class="pill ${confPill}">Data: ${conf||'low'}</span>
+            ${d._stage==='watch'?'<span class="pill pill-blue">Watching</span>':''}
+            ${d._stage==='pass'?'<span class="pill pill-gray">Passed</span>':''}
+          </div>
+          <div class="deal-result-url">${d.sector||'—'} · ${d.state||'—'} · ${d.source||'—'}${d.url?` · <a href="${d.url}" target="_blank" style="color:#185fa5;text-decoration:none">View listing ↗</a>`:''}</div>
+          ${d.viabilityVerdict?`<div style="font-size:12px;color:#5f5e5a;margin-top:5px;font-style:italic">${d.viabilityVerdict}</div>`:''}
+        </div>
+        <div class="score-display">
+          <div class="score-number" style="color:${scoreColor}">${score}</div>
+          <div class="score-label">quality score</div>
+        </div>
+      </div>
+
+      <div class="signal-grid">${signals}</div>
+
+      <div class="fin-row">
+        <div class="fin-cell"><div class="fin-label">Asking price</div><div class="fin-value">${fmtM(d.asking)}</div></div>
+        <div class="fin-cell"><div class="fin-label">Annual SDE</div><div class="fin-value">${fmtM(d.sde)}</div></div>
+        <div class="fin-cell"><div class="fin-label">SDE multiple</div><div class="fin-value">${mult}</div></div>
+        <div class="fin-cell"><div class="fin-label">Monthly SDE</div><div class="fin-value">${d.sde?fmtM(Math.round(d.sde/12)):'—'}</div></div>
+      </div>
+
+      ${d.incomeScenarios?`
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:.75rem 1.25rem;border-bottom:1px solid #f1efe8">
+        <div class="fin-cell" style="background:#fcebeb"><div class="fin-label">Low scenario/mo</div><div class="fin-value" style="color:#a32d2d">${fmtM(d.incomeScenarios.low)}</div></div>
+        <div class="fin-cell" style="background:#f8f7f4"><div class="fin-label">Mid scenario/mo</div><div class="fin-value">${fmtM(d.incomeScenarios.mid)}</div></div>
+        <div class="fin-cell" style="background:#eaf3de"><div class="fin-label">High scenario/mo</div><div class="fin-value" style="color:#3b6d11">${fmtM(d.incomeScenarios.high)}</div></div>
+      </div>`:''}
+
+      <div class="analysis-body">
+        ${d.missingData&&d.missingData.length?`<div style="background:#faeeda;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:#854f0b"><strong>Missing data:</strong> ${d.missingData.join(', ')} — scores may be approximate</div>`:''}
+        ${d.capitalStructure?`<div style="background:#f8f7f4;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:#444441"><strong>Capital structure:</strong> ${d.capitalStructure}</div>`:''}
+        <div class="analysis-content">${d.analysisHtml||'No analysis available.'}</div>
+      </div>
+
+      <div class="action-row">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1">
+          ${d.topGreenFlag?`<span class="pill pill-green" style="font-size:10px">✓ ${d.topGreenFlag.substring(0,40)}</span>`:''}
+          ${d.topRedFlag&&d.topRedFlag!=='—'?`<span class="pill pill-red" style="font-size:10px">⚠ ${d.topRedFlag.substring(0,40)}</span>`:''}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="act-btn" onclick="stageToggle('${d._id}','watch')">
+            ${d._stage==='watch'?'Unwatch':'Watch this'}
+          </button>
+          <button class="act-btn" onclick="stageToggle('${d._id}','pass')">
+            ${d._stage==='pass'?'Unpass':'Pass'}
+          </button>
+          <button class="act-btn" onclick="draftOutreach('${d._id}')">Draft outreach</button>
+          ${d.url?`<button class="act-btn dark" onclick="window.open('${d.url}','_blank')">View listing ↗</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updatePipeline(results){
+  const counts={all:results.length,a:0,b:0,watch:0,pass:0};
+  results.forEach(d=>{
+    if(d._grade==='a')counts.a++;
+    else if(d._grade==='b')counts.b++;
+    if(d._stage==='watch')counts.watch++;
+    if(d._stage==='pass')counts.pass++;
+  });
+  Object.keys(counts).forEach(k=>{const el=document.getElementById('ps-'+k);if(el)el.textContent=counts[k];});
+}
+
+let currentFilter='all';
+function filterResults(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.ps').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  let filtered;
+  if(f==='all') filtered=allResults;
+  else if(f==='a') filtered=allResults.filter(d=>d._grade==='a');
+  else if(f==='b') filtered=allResults.filter(d=>d._grade==='b');
+  else if(f==='watch') filtered=allResults.filter(d=>d._stage==='watch');
+  else if(f==='pass') filtered=allResults.filter(d=>d._stage==='pass');
+  else filtered=allResults;
+  renderResults(filtered);
+}
+
+function stageToggle(id,stage){
+  const d=allResults.find(x=>String(x._id)===String(id));
+  if(!d)return;
+  d._stage=d._stage===stage?'new':stage;
+  renderResults(currentFilter==='all'?allResults:allResults.filter(x=>x._grade===currentFilter||x._stage===currentFilter));
+  updatePipeline(allResults);
+  showToast(d._stage===stage?`Marked as ${stage}`:'Unmarked');
+}
+
+async function draftOutreach(id){
+  const d=allResults.find(x=>String(x._id)===String(id));
+  if(!d)return;
+  document.getElementById('modal-title').textContent='Outreach — '+(d.title||'this listing');
+  document.getElementById('modal-body').value='';
+  document.getElementById('modal-loading').style.display='flex';
+  document.getElementById('modal').classList.add('open');
+
+  const prompt=`Write a short professional outreach email from a serious business acquisition buyer to the listing broker or seller.
+
+BUYER: Gbade. Indianapolis-based professional earning $156K/year. Looking to acquire a semi-absentee service business as first step to financial independence. Has $30K cash + conventional financing. No SBA. Prefers seller financing component. Serious, credible, ready to move quickly.
+
+DEAL: ${d.title||'Business listing'} — ${d.sector||'service business'} in ${d.state||'US'}.
+Asking: ${fmtM(d.asking)} | SDE: ${fmtM(d.sde)} | ${d.trackRecord?d.trackRecord+' years in business':'track record unconfirmed'}
+
+EMAIL REQUIREMENTS:
+1. Opens with credibility — not desperation
+2. Requests 3 years P&Ls, tax returns, customer contract list with revenue %
+3. Asks about current management structure and weekly owner time commitment
+4. Mentions interest in seller financing
+5. Requests a 15-minute intro call this week
+
+Keep under 130 words. Professional, direct, confident tone. Include subject line.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:350,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    document.getElementById('modal-body').value=data.content?.[0]?.text||'Draft unavailable.';
+  }catch(e){
+    document.getElementById('modal-body').value='Could not generate email — please try again.';
+  }
+  document.getElementById('modal-loading').style.display='none';
+}
+
+function exportCRM(){
+  if(!allResults.length){showToast('No deals to export');return;}
+  const rows=[['Title','Sector','State','Asking','SDE','Multiple','Quality Score','Grade','Track Record','Recurring %','Top Customer %','Rev Growth','Owner Dep','Margin','Absentee','Seller Finance','Risk','Verdict','Stage','URL']];
+  allResults.forEach(d=>{
+    rows.push([
+      d.title||'',d.sector||'',d.state||'',d.asking||'',d.sde||'',d.asking&&d.sde?(d.asking/d.sde).toFixed(2):'',
+      d._qualityScore||'',d._grade?.toUpperCase()||'',d.trackRecord||'',d.recurringPct||'',d.topCustPct||'',
+      d.revGrowth||'',d.ownerDep||'',d.margin||'',d.absentee||'',d.sellerFinance||'',
+      d.riskLevel||'',d.viabilityVerdict||'',d._stage||'',d.url||''
+    ]);
+  });
+  const csv=rows.map(r=>r.map(c=>'"'+(String(c).replace(/"/g,'""'))+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='deal_pipeline_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+  showToast('CRM exported as CSV');
+}
+
+function clearAll(){
+  document.querySelectorAll('.url-input').forEach((inp,i)=>{if(i===0)inp.value='';else inp.closest('.url-row').remove();});
+  document.getElementById('paste-text').value='';
+  allResults=[];
+  document.getElementById('empty-state').style.display='flex';
+  document.getElementById('results-content').style.display='none';
+  document.getElementById('deal-cards').innerHTML='';
+  updatePipeline([]);
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function copyEmail(){
+  navigator.clipboard.writeText(document.getElementById('modal-body').value)
+    .then(()=>{showToast('Copied to clipboard');closeModal();});
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
 </html>
